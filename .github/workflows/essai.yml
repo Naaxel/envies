@@ -10,4 +10,4 @@ jobs:
       - run: >
           node outils/fouille.mjs
           "https://www.thomann.fr/dunlop_cry_baby_gcb95.htm"
-          "https://www.cdiscount.com/juniors/jeux-de-construction/lego-harry-potter-76469-dobby-l-elfe-libre-jouet/f-12083-lego76469.html"
+          "https://www.thomann.fr/dunlop_cbm95_crybaby_mini_wah.htm"
