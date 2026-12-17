@@ -1,0 +1,41 @@
+name: Essai marchands
+on:
+  workflow_dispatch:
+  push: { paths: ['.github/workflows/essai.yml'] }
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: >
+          node outils/essai.mjs
+          "https://www.fnac.com/Casque-audio-arceau-sans-fil-Sony-WH1000XM5-rose-a-reduction-de-bruit/a20741466/w-4"
+          "https://www.darty.com/"
+          "https://www.boulanger.com/ref/1178789"
+          "https://www.auchan.fr/lego-botanicals-10280-bouquet-de-fleurs/pr-C1362121"
+          "https://www.lego.com/fr-fr/product/10280"
+          "https://e.leclerc/fp/5702016913767"
+          "https://www.ldlc.com/fiche/PB00535840.html"
+          "https://www.natureetdecouvertes.com/enfant/jeux-construction/lego/lego-icons-creator-bouquet-de-fleurs-10280-93582640"
+          "https://www.thomann.de/fr/dunlop_crybaby_gcb95.htm"
+          "https://www.cultura.com/"
+          "https://www.amazon.fr/dp/B09Y2MYL5C"
+          "https://www.cdiscount.com/"
+          "https://www.king-jouet.com/"
+          "https://www.decathlon.fr/"
+          "https://www.woodbrass.com/"
+          "https://www.ikea.com/fr/fr/p/billy-bibliotheque-blanc-00263850/"
+          "https://www.smythstoys.com/fr/fr-fr/"
+          "https://www.joueclub.fr/"
+          "https://www.zalando.fr/"
+          "https://www.sephora.fr/"
+          "https://www.leroymerlin.fr/"
+          "https://www.but.fr/"
+          "https://www.conforama.fr/"
+          "https://www.rueducommerce.fr/"
+          "https://www.micromania.fr/"
+          "https://www.placedeslibraires.fr/"
+          "https://www.star-s-music.com/"
+          "https://www.maisonsdumonde.com/FR/fr"
+          "https://www.vertbaudet.fr/"
+          "https://www.bax-shop.fr/"
