@@ -21,7 +21,7 @@ export function nombre(v) {
 }
 
 const liste = x => x == null ? [] : Array.isArray(x) ? x : [x];
-const aType = (o, t) => liste(o?.['@type']).some(x => String(x).replace(/^.*[/#]/, '') === t);
+const aType = (o, t) => liste(o?.['@type']).some(x => String(x).replace(/^.*[/#]/, '').toLowerCase() === t.toLowerCase());
 
 function produits(o, sortie, prof = 0) {
   if (!o || typeof o !== 'object' || prof > 6) return sortie;
@@ -53,7 +53,7 @@ function meta(html, ...noms) {
 }
 
 export function lire(html, base) {
-  const r = { nom: '', image: '', prix: null };
+  const r = { nom: '', image: '', prix: null, dispo: true };
   const trouves = [];
   for (const m of html.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) {
     try { produits(JSON.parse(m[1].trim().replace(/[\u0000-\u001f]+/g, ' ')), trouves); } catch { /* bloc illisible */ }
@@ -62,6 +62,7 @@ export function lire(html, base) {
     r.nom ||= entites(p.name);
     r.image ||= image(p.image);
     r.prix ??= prixOffre(p.offers);
+    if (/OutOfStock|SoldOut|Discontinued/i.test(JSON.stringify(p.offers ?? '')) && !/InStock|LimitedAvailability|PreOrder|BackOrder|InStoreOnly/i.test(JSON.stringify(p.offers))) r.dispo = false;
   }
   if (!r.prix) {
     const devise = meta(html, 'product:price:currency', 'og:price:currency', 'priceCurrency');

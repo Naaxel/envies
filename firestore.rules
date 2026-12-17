@@ -1,0 +1,77 @@
+rules_version = '2';
+// Envies : chacun ne voit que ses listes et celles où il a été invité.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function co() { return request.auth != null; }
+    function moi() { return request.auth.uid; }
+    function court(s, n) { return s is string && s.size() <= n; }
+
+    // Espace privé : listes rejointes et cadeaux que je prévois d'offrir
+    match /users/{u} {
+      allow read, write: if co() && moi() == u;
+    }
+
+    // Adresses de produits à suivre, sans aucun nom de personne : lues par le robot des prix
+    match /produits/{p} {
+      allow read: if true;
+      allow create: if co() && request.resource.data.keys().hasOnly(['url', 'vu'])
+        && court(request.resource.data.url, 600) && request.resource.data.url.matches('https://.*')
+        && p.matches('[0-9a-f]{24}') && request.resource.data.vu == request.time;
+      allow update: if co() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['vu'])
+        && request.resource.data.vu == request.time;
+    }
+
+    match /listes/{l} {
+      function liste() { return get(/databases/$(db)/documents/listes/$(l)).data; }
+      function membre() { return exists(/databases/$(db)/documents/listes/$(l)/membres/$(moi())); }
+      function proprio() { return liste().proprio == moi(); }
+      function editeur() { return proprio() || (membre() && get(/databases/$(db)/documents/listes/$(l)/membres/$(moi())).data.get('gere', false) == true); }
+      // Le propriétaire d'une liste « surprise » ne peut pas lire les réservations, même en bricolant.
+      function voitReservations() { return proprio() ? liste().surprise == false : membre(); }
+      function listeValide(d) {
+        return d.keys().hasOnly(['titre', 'occasion', 'date', 'papier', 'proprio', 'proprioNom', 'surprise', 'code', 'cree'])
+          && court(d.titre, 80) && d.titre.size() > 0 && court(d.occasion, 40) && court(d.date, 10) && court(d.papier, 20)
+          && court(d.proprioNom, 60) && d.surprise is bool && court(d.code, 40) && d.code.size() >= 16;
+      }
+
+      allow get: if co() && (resource.data.proprio == moi() || membre());
+      allow list: if co() && resource.data.proprio == moi();
+      allow create: if co() && request.resource.data.proprio == moi() && listeValide(request.resource.data);
+      allow update: if co() && resource.data.proprio == moi() && listeValide(request.resource.data)
+        && request.resource.data.proprio == resource.data.proprio
+        && request.resource.data.surprise == resource.data.surprise;
+      allow delete: if co() && resource.data.proprio == moi();
+
+      match /membres/{m} {
+        allow read: if co() && (m == moi() || proprio() || membre());
+        // Rejoindre : s'ajouter soi-même, avec le code du lien d'invitation
+        allow create: if co() && m == moi() && !proprio() && request.resource.data.code == liste().code
+          && request.resource.data.keys().hasOnly(['nom', 'photo', 'code']) && court(request.resource.data.nom, 60) && court(request.resource.data.photo, 400);
+        allow update: if co() && proprio() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['gere'])
+          && request.resource.data.gere is bool;
+        allow delete: if co() && (m == moi() || proprio());
+      }
+
+      match /envies/{e} {
+        allow read: if co() && (proprio() || membre());
+        allow create, update: if co() && editeur()
+          && request.resource.data.keys().hasOnly(['nom', 'note', 'image', 'prio', 'liens', 'cree'])
+          && court(request.resource.data.nom, 160) && court(request.resource.data.note, 600) && court(request.resource.data.image, 1000)
+          && request.resource.data.prio in [1, 2, 3]
+          && request.resource.data.liens is list && request.resource.data.liens.size() <= 5;
+        allow delete: if co() && editeur();
+      }
+
+      // Une réservation par envie : le premier qui réserve la garde
+      match /reservations/{e} {
+        allow read: if co() && voitReservations();
+        allow create: if co() && voitReservations() && request.resource.data.par == moi()
+          && request.resource.data.keys().hasOnly(['par', 'nom', 'envie', 'achete'])
+          && court(request.resource.data.nom, 60) && court(request.resource.data.envie, 160) && request.resource.data.achete is bool;
+        allow update: if co() && voitReservations() && resource.data.par == moi()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['achete']) && request.resource.data.achete is bool;
+        allow delete: if co() && ((resource != null && resource.data.par == moi() && membre()) || proprio());
+      }
+    }
+  }
+}

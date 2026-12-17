@@ -1,0 +1,27 @@
+name: Prix
+on:
+  schedule:
+    - cron: '23 * * * *'   # nouveaux produits dans l'heure, les autres une fois par jour
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: prix
+jobs:
+  prix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Lire les prix
+        run: |
+          git fetch -q --depth 1 origin prix && git show FETCH_HEAD:prix.json > /tmp/ancien.json || true
+          node outils/prix.mjs /tmp/ancien.json /tmp/prix.json
+      - name: Publier
+        run: |
+          [ -f /tmp/prix.json ] || exit 0
+          git config user.name "Robot des prix"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan prix && git rm -rqf . && cp /tmp/prix.json prix.json
+          git add prix.json && git commit -qm "Prix du $(date -u +%F)" && git push -qf origin prix

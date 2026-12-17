@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Envies</title>
+<meta name="description" content="Tes listes de souhaits, à partager avec tes proches. Les prix sont suivis chaque jour.">
+<meta name="theme-color" content="#f3f4fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16152b" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="Envies">
+<meta property="og:description" content="Une liste de souhaits partagée avec toi.">
+<meta property="og:image" content="https://naaxel.github.io/envies/icones/icone-512.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self' https: http://127.0.0.1:* ws://127.0.0.1:*; frame-src https://mes-envies-30e7d.firebaseapp.com https://accounts.google.com http://127.0.0.1:*; object-src 'none'; base-uri 'self'">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/icone-192.png">
+<link rel="apple-touch-icon" href="icones/icone-192.png">
+<link rel="preload" href="polices/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="vue"><p class="attente">Ouverture…</p></main>
+<dialog id="feuille"></dialog>
+<div id="avis" popover="manual" role="status" aria-live="polite"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
