@@ -278,9 +278,8 @@ function feuilleListe(l) {
 const ligneLien = (l = {}) => `<div class="lien"><label>Lien du produit<input name="url" type="url" inputmode="url" value="${esc(l.url || '')}" placeholder="https://www.fnac.com/…"></label>
   <div class="deux"><small class="petit doux" data-info></small><label class="petit" style="width:7.5rem">Prix en €<input name="prix" inputmode="decimal" value="${l.prix != null ? String(l.prix).replace('.', ',') : ''}"></label></div></div>`;
 function infoLien(bloc) {
-  const u = nettoie($('[name=url]', bloc).value), m = u && marchand(u), i = $('[data-info]', bloc), p = $('[name=prix]', bloc).closest('label');
-  p.hidden = !!m?.auto;
-  i.textContent = !u ? 'Sans lien, tu peux noter un prix approximatif.' : m?.auto ? `${m.nom} : le prix sera suivi chaque jour, rien à saisir.` : m ? `${m.nom} ne permet pas le suivi automatique. Note le prix affiché sur leur site.` : 'Site non reconnu. Vérifie que le lien est bien le bon, et note le prix.';
+  const u = nettoie($('[name=url]', bloc).value), m = u && marchand(u), i = $('[data-info]', bloc);
+  i.textContent = !u ? 'Sans lien, tu peux noter un prix approximatif.' : m?.auto ? `${m.nom} : prix suivi chaque jour, tu peux laisser la case vide.` : m ? `${m.nom} ne permet pas le suivi automatique. Note le prix affiché sur leur site.` : 'Site non reconnu. Vérifie que le lien est bien le bon, et note le prix.';
 }
 
 function feuilleEnvie(e, idListe, pre) {
@@ -304,7 +303,7 @@ function feuilleEnvie(e, idListe, pre) {
       if (url && liens.some(l => l.url === url)) continue;
       const vieux = avant.find(l => (l.url || '') === url), l = {};
       if (url) { l.url = url; l.id = await empreinte(url); }
-      if (p && !(url && marchand(url)?.auto)) { l.prix = p; l.date = vieux?.prix === p && vieux.date ? vieux.date : jour(); }
+      if (p) { l.prix = p; l.date = vieux?.prix === p && vieux.date ? vieux.date : jour(); }
       liens.push(l);
     }
     const image = f.get('image').trim(), nom = f.get('nom').trim();
